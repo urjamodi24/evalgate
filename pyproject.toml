@@ -1,0 +1,10 @@
+[project]
+name = "llm-eval-harness"
+version = "0.2.0"
+description = "A small RAG app and the evaluation harness + CI gate that guards it"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["integration: spins up the app in-process with real embeddings (slower)"]

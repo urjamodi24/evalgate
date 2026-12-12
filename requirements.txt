@@ -1,0 +1,13 @@
+# Runtime dependencies of the RAG app (this is what goes into the Docker image).
+# Pinned exactly: an eval score is only reproducible if the code that produced it is.
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+pypdf==7.3.0
+chromadb==1.5.9
+langchain-core==1.9.2
+langchain-text-splitters==1.2.0
+langchain-chroma==1.2.0
+langchain-anthropic==1.9.0
+langchain-openai==1.8.8
+langchain-aws==1.10.1

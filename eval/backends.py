@@ -1,0 +1,176 @@
+"""Metric backends for faithfulness and answer_relevancy.
+
+Two backends behind one interface:
+
+- RagasBackend (primary). RAGAS faithfulness splits the answer into claims and asks a judge LLM
+  whether each claim is supported by the retrieved context; answer_relevancy has the judge
+  generate questions the answer would answer and compares them to the real question by
+  embedding similarity. These are the standard, citable RAG metrics, which is why we use RAGAS
+  instead of writing our own judge prompts.
+- LexicalBackend (fallback, no API key). Lexical grounding for faithfulness and
+  question/answer embedding similarity for relevancy. Cheap and deterministic, useful for
+  local runs and fork PRs; less accurate on paraphrase. Reports always record which backend ran.
+
+Applicability rules, shared by both backends so numbers stay comparable:
+- Refusals make no claims, so faithfulness is None for them.
+- answer_relevancy is None on should-refuse cases; a refusal on an answerable case scores 0.
+"""
+from __future__ import annotations
+
+import asyncio
+import math
+import os
+
+# RAGAS sends anonymous usage telemetry by default; eval runs (and CI) shouldn't phone home.
+os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
+from typing import Protocol
+
+from app.embeddings import LocalMiniLMEmbeddings
+from eval.scorers import is_refusal, lexical_faithfulness
+
+
+class MetricBackend(Protocol):
+    name: str
+
+    def describe(self) -> dict: ...
+
+    async def ascore(self, question: str, answer: str, contexts: list[str], should_refuse: bool) -> dict: ...
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else 0.0
+
+
+def _not_applicable(answer: str, should_refuse: bool) -> dict | None:
+    """Shared applicability rules. Returns final scores, or None if the backend must score."""
+    if is_refusal(answer):
+        return {"faithfulness": None, "answer_relevancy": None if should_refuse else 0.0}
+    return None
+
+
+class LexicalBackend:
+    name = "lexical"
+
+    def __init__(self) -> None:
+        self._emb = LocalMiniLMEmbeddings()
+
+    def describe(self) -> dict:
+        return {
+            "backend": self.name,
+            "faithfulness": "lexical grounding (numbers must match context; >=60% content-word coverage per sentence)",
+            "answer_relevancy": "cosine similarity of question and answer embeddings (all-MiniLM-L6-v2)",
+        }
+
+    async def ascore(self, question: str, answer: str, contexts: list[str], should_refuse: bool) -> dict:
+        fixed = _not_applicable(answer, should_refuse)
+        if fixed is not None:
+            return fixed
+        q_vec, a_vec = self._emb.embed_documents([question, answer])
+        return {
+            "faithfulness": lexical_faithfulness(answer, contexts),
+            "answer_relevancy": None if should_refuse else round(max(0.0, _cosine(q_vec, a_vec)), 4),
+        }
+
+
+class RagasBackend:
+    """RAGAS metrics with a configurable judge.
+
+    JUDGE_PROVIDER = anthropic | openai | bedrock, JUDGE_MODEL = model id.
+    Use a judge at least as strong as the app's model: a weak judge under-counts hallucinations.
+    """
+
+    name = "ragas"
+
+    def __init__(self, provider: str, model: str, max_concurrency: int = 4) -> None:
+        from ragas.embeddings import BaseRagasEmbedding
+        from ragas.llms import llm_factory
+        from ragas.metrics.collections import AnswerRelevancy, Faithfulness
+
+        class _LocalEmb(BaseRagasEmbedding):
+            def __init__(self) -> None:
+                super().__init__()
+                self._emb = LocalMiniLMEmbeddings()
+
+            def embed_text(self, text: str, **kwargs) -> list[float]:
+                return self._emb.embed_query(text)
+
+            async def aembed_text(self, text: str, **kwargs) -> list[float]:
+                return await asyncio.to_thread(self._emb.embed_query, text)
+
+        self.provider, self.model = provider, model
+        llm = llm_factory(model, provider=_ragas_provider(provider), client=_judge_client(provider), max_tokens=4096)
+        self._faithfulness = Faithfulness(llm=llm)
+        self._relevancy = AnswerRelevancy(llm=llm, embeddings=_LocalEmb())
+        self._sem = asyncio.Semaphore(max_concurrency)
+
+    def describe(self) -> dict:
+        import ragas
+
+        return {
+            "backend": self.name,
+            "ragas_version": ragas.__version__,
+            "judge_provider": self.provider,
+            "judge_model": self.model,
+            "faithfulness": "ragas Faithfulness (claim-level support by judge LLM)",
+            "answer_relevancy": "ragas AnswerRelevancy (judge-generated questions vs. real question, MiniLM embeddings)",
+        }
+
+    async def ascore(self, question: str, answer: str, contexts: list[str], should_refuse: bool) -> dict:
+        fixed = _not_applicable(answer, should_refuse)
+        if fixed is not None:
+            return fixed
+        async with self._sem:
+            faith = await self._faithfulness.ascore(user_input=question, response=answer, retrieved_contexts=contexts)
+            rel = None
+            if not should_refuse:
+                rel = (await self._relevancy.ascore(user_input=question, response=answer)).value
+        return {"faithfulness": _clean(faith.value), "answer_relevancy": _clean(rel)}
+
+
+def _clean(value) -> float | None:
+    if value is None:
+        return None
+    value = float(value)
+    return None if math.isnan(value) else round(value, 4)
+
+
+def _ragas_provider(provider: str) -> str:
+    # The Bedrock client below speaks the Anthropic Messages API, so RAGAS treats it as Anthropic.
+    return {"bedrock": "anthropic"}.get(provider, provider)
+
+
+def _judge_client(provider: str):
+    """Async clients: RAGAS' ascore() needs them. Credentials come from the standard env vars."""
+    if provider == "anthropic":
+        from anthropic import AsyncAnthropic  # ANTHROPIC_API_KEY
+
+        return AsyncAnthropic()
+    if provider == "openai":
+        from openai import AsyncOpenAI  # OPENAI_API_KEY
+
+        return AsyncOpenAI()
+    if provider == "bedrock":
+        from anthropic import AsyncAnthropicBedrock  # AWS credential chain
+
+        return AsyncAnthropicBedrock(aws_region=os.getenv("AWS_REGION", "us-east-1"))
+    raise ValueError(f"Unsupported JUDGE_PROVIDER {provider!r}; use anthropic, openai or bedrock")
+
+
+DEFAULT_JUDGE_MODELS = {
+    "anthropic": "claude-sonnet-5-5",
+    "openai": "gpt-4o",
+    "bedrock": "anthropic.claude-sonnet-5-5",
+}
+
+
+def build_backend(choice: str = "auto") -> MetricBackend:
+    """choice: 'ragas', 'lexical', or 'auto' (RAGAS if JUDGE_PROVIDER is set, else lexical)."""
+    provider = os.getenv("JUDGE_PROVIDER", "").lower().strip()
+    if choice == "lexical" or (choice == "auto" and not provider):
+        return LexicalBackend()
+    if not provider:
+        raise SystemExit("--judge ragas requires JUDGE_PROVIDER (anthropic, openai or bedrock)")
+    model = os.getenv("JUDGE_MODEL") or DEFAULT_JUDGE_MODELS.get(provider, "")
+    return RagasBackend(provider, model, max_concurrency=int(os.getenv("JUDGE_CONCURRENCY", "4")))

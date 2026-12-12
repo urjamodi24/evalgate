@@ -1,0 +1,2007 @@
+{
+  "run_id": "20261212T090903Z",
+  "label": "smoke-extractive",
+  "started_at": "2026-12-12T09:09:03.743480+00:00",
+  "duration_s": 10.8,
+  "base_url": "http://localhost:8000",
+  "app_config": {
+    "llm_provider": "extractive",
+    "model": "extractive-baseline",
+    "chunk_size": 1000,
+    "chunk_overlap": 100,
+    "top_k": 4,
+    "retrieval_max_distance": 0.75
+  },
+  "judge": {
+    "backend": "lexical",
+    "faithfulness": "lexical grounding (numbers must match context; >=60% content-word coverage per sentence)",
+    "answer_relevancy": "cosine similarity of question and answer embeddings (all-MiniLM-L6-v2)"
+  },
+  "test_set": {
+    "path": "test_cases.json",
+    "sha256_12": "da9b24af87ea",
+    "n_cases": 50
+  },
+  "aggregate": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.6185,
+    "refusal_correctness": 0.82,
+    "correctness": 0.7121,
+    "retrieval_hit": 0.9394,
+    "n_scored": {
+      "faithfulness": 28,
+      "answer_relevancy": 33,
+      "refusal_correctness": 50,
+      "correctness": 33,
+      "retrieval_hit": 33
+    },
+    "n_cases": 50,
+    "n_errors": 0,
+    "false_refusals": 7,
+    "missed_refusals": 2,
+    "latency_p50_ms": 417,
+    "latency_p95_ms": 543
+  },
+  "by_category": {
+    "api": {
+      "n": 6,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.4941,
+      "refusal_correctness": 0.6667,
+      "correctness": 0.6667,
+      "retrieval_hit": 1.0
+    },
+    "handbook": {
+      "n": 15,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6977,
+      "refusal_correctness": 0.8667,
+      "correctness": 0.8333,
+      "retrieval_hit": 0.9333
+    },
+    "product": {
+      "n": 12,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.5818,
+      "refusal_correctness": 0.75,
+      "correctness": 0.5833,
+      "retrieval_hit": 0.9167
+    },
+    "refuse_absent": {
+      "n": 11,
+      "faithfulness": 1.0,
+      "answer_relevancy": null,
+      "refusal_correctness": 0.8182,
+      "correctness": null,
+      "retrieval_hit": null
+    },
+    "refuse_false_premise": {
+      "n": 2,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "refusal_correctness": 1.0,
+      "correctness": null,
+      "retrieval_hit": null
+    },
+    "refuse_out_of_domain": {
+      "n": 4,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "refusal_correctness": 1.0,
+      "correctness": null,
+      "retrieval_hit": null
+    }
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "category": "handbook",
+      "question": "How many days of paid time off do full-time employees get per year?",
+      "should_refuse": false,
+      "expected_answer": "Full-time employees get 22 days of PTO per calendar year.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Paid Time Off\nFull-time employees receive 22 days of paid time off (PTO) per calendar year.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5112
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5678
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6965
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.727
+        }
+      ],
+      "latency_ms": 268,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7825
+      },
+      "error": null
+    },
+    {
+      "id": "q02",
+      "category": "handbook",
+      "question": "How many unused PTO days can be carried over to the next year, and when do they expire?",
+      "should_refuse": false,
+      "expected_answer": "Up to 5 unused PTO days can be carried over, and they expire if not used by March 31.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Up to 5 unused PTO days may be carried over into the next year.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5189
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.7311
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7423
+        }
+      ],
+      "latency_ms": 412,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 0.5,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8886
+      },
+      "error": null
+    },
+    {
+      "id": "q03",
+      "category": "handbook",
+      "question": "What are the core hours employees must be available?",
+      "should_refuse": false,
+      "expected_answer": "Core hours are 10:00 to 15:00 in the employee's local time zone.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Every employee\nmust be available during core hours, which run from 10:00 to 15:00 in their local time zone.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5316
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6234
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6853
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.704
+        }
+      ],
+      "latency_ms": 479,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7999
+      },
+      "error": null
+    },
+    {
+      "id": "q04",
+      "category": "handbook",
+      "question": "How many days per week can employees work remotely?",
+      "should_refuse": false,
+      "expected_answer": "Employees may work remotely up to 3 days per week.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Employees may work remotely up to 3 days per week.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5021
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6186
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.673
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6942
+        }
+      ],
+      "latency_ms": 553,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9081
+      },
+      "error": null
+    },
+    {
+      "id": "q05",
+      "category": "handbook",
+      "question": "How much is the one-time home office stipend for new employees?",
+      "should_refuse": false,
+      "expected_answer": "New employees get a one-time home office stipend of $750.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Equipment and Home Office\nNew employees receive a one-time home office stipend of $750 for furniture and accessories.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.4632
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6386
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6582
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7125
+        }
+      ],
+      "latency_ms": 436,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8276
+      },
+      "error": null
+    },
+    {
+      "id": "q06",
+      "category": "handbook",
+      "question": "What is the monthly internet allowance?",
+      "should_refuse": false,
+      "expected_answer": "Employees who work remotely at least one day a week get $40 per month for internet.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Employees\nwho work remotely at least one day per week also receive a monthly internet allowance of $40.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6838
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6951
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.7456
+        }
+      ],
+      "latency_ms": 444,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6913
+      },
+      "error": null
+    },
+    {
+      "id": "q07",
+      "category": "handbook",
+      "question": "Within how many days must expense reports be submitted?",
+      "should_refuse": false,
+      "expected_answer": "Expense reports must be submitted within 30 days of the purchase date.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Expenses\nExpense reports must be submitted within 30 days of the purchase date using the expense tool, Ledgerly.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.582
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6216
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6459
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.68
+        }
+      ],
+      "latency_ms": 386,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8188
+      },
+      "error": null
+    },
+    {
+      "id": "q08",
+      "category": "handbook",
+      "question": "Which expenses need director approval before purchase?",
+      "should_refuse": false,
+      "expected_answer": "Any single expense over $500 needs director approval before purchase.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Any single expense over $500 requires approval from a director before purchase.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6238
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6906
+        }
+      ],
+      "latency_ms": 419,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8515
+      },
+      "error": null
+    },
+    {
+      "id": "q09",
+      "category": "handbook",
+      "question": "What is the domestic per diem for meals?",
+      "should_refuse": false,
+      "expected_answer": "The domestic meal per diem is $65 per day.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "The domestic per diem for meals is $65 per day, and the",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6739
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7388
+        }
+      ],
+      "latency_ms": 464,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8475
+      },
+      "error": null
+    },
+    {
+      "id": "q10",
+      "category": "handbook",
+      "question": "When is business class allowed for flights?",
+      "should_refuse": false,
+      "expected_answer": "Business class is allowed for flights of 6 hours or longer, with vice president approval.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Business class is allowed for flights of 6 hours\nor longer, with approval from a vice president.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5978
+        }
+      ],
+      "latency_ms": 382,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7928
+      },
+      "error": null
+    },
+    {
+      "id": "q11",
+      "category": "handbook",
+      "question": "What is the minimum password length for company systems?",
+      "should_refuse": false,
+      "expected_answer": "Passwords must be at least 14 characters long.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.4792
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.6853
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.714
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.7173
+        }
+      ],
+      "latency_ms": 451,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q12",
+      "category": "handbook",
+      "question": "How quickly must a lost device be reported, and to whom?",
+      "should_refuse": false,
+      "expected_answer": "Within 1 hour of discovery, to security@lumora.example.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6825
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.7347
+        }
+      ],
+      "latency_ms": 389,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 0.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q13",
+      "category": "handbook",
+      "question": "When do formal performance reviews happen?",
+      "should_refuse": false,
+      "expected_answer": "Performance reviews happen twice a year, in April and October.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Formal performance reviews happen twice a year, in April and in October.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.5449
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.7249
+        }
+      ],
+      "latency_ms": 523,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7558
+      },
+      "error": null
+    },
+    {
+      "id": "q14",
+      "category": "handbook",
+      "question": "How many days of paid sick leave do employees get each year?",
+      "should_refuse": false,
+      "expected_answer": "Employees get 10 days of paid sick leave per year.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "Employees also receive 10 days of paid sick leave per year.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.4091
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6661
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.7213
+        }
+      ],
+      "latency_ms": 506,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9026
+      },
+      "error": null
+    },
+    {
+      "id": "q15",
+      "category": "handbook",
+      "question": "What is the name of the HR portal used to request PTO?",
+      "should_refuse": false,
+      "expected_answer": "The HR portal is called Harbor.",
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "PTO requests of 3 or more consecutive days must be submitted at least 2 weeks in advance through the HR\nportal, which is called Harbor.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5968
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.7041
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.723
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.735
+        }
+      ],
+      "latency_ms": 521,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.5981
+      },
+      "error": null
+    },
+    {
+      "id": "q16",
+      "category": "product",
+      "question": "How much does the Plus plan cost?",
+      "should_refuse": false,
+      "expected_answer": "The Plus plan costs $6 per user per month.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "The Plus plan costs $6 per user per month.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4544
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.6982
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7154
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7237
+        }
+      ],
+      "latency_ms": 275,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8376
+      },
+      "error": null
+    },
+    {
+      "id": "q17",
+      "category": "product",
+      "question": "How much storage does the Team plan include per user?",
+      "should_refuse": false,
+      "expected_answer": "The Team plan includes 50 GB of storage per user.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "The Team plan costs $12 per user per month.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5078
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.5846
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6627
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.676
+        }
+      ],
+      "latency_ms": 553,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6968
+      },
+      "error": null
+    },
+    {
+      "id": "q18",
+      "category": "product",
+      "question": "Which plan adds data residency in the EU or US?",
+      "should_refuse": false,
+      "expected_answer": "The Enterprise plan adds EU or US data residency.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "It adds audit logs, a dedicated support manager, and data residency\nin either the EU or the US.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6574
+        }
+      ],
+      "latency_ms": 508,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6029
+      },
+      "error": null
+    },
+    {
+      "id": "q19",
+      "category": "product",
+      "question": "What discount does annual billing give?",
+      "should_refuse": false,
+      "expected_answer": "Annual billing gives a 20% discount compared with monthly billing.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "Annual billing gives a 20% discount compared with monthly billing.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5829
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6894
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7414
+        }
+      ],
+      "latency_ms": 472,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8436
+      },
+      "error": null
+    },
+    {
+      "id": "q20",
+      "category": "product",
+      "question": "What is the maximum attachment size on paid plans?",
+      "should_refuse": false,
+      "expected_answer": "The maximum attachment size on paid plans is 250 MB.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "Storage and Attachments\nThe maximum attachment size is 25 MB on the Free plan and 250 MB on all paid plans.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6592
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.687
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6908
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.7326
+        }
+      ],
+      "latency_ms": 332,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7758
+      },
+      "error": null
+    },
+    {
+      "id": "q21",
+      "category": "product",
+      "question": "How long are deleted notes kept in the Trash?",
+      "should_refuse": false,
+      "expected_answer": "Deleted notes stay in the Trash for 30 days.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "Deleted notes stay in\nthe Trash for 30 days before they are permanently removed.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4645
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.5849
+        }
+      ],
+      "latency_ms": 354,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.891
+      },
+      "error": null
+    },
+    {
+      "id": "q22",
+      "category": "product",
+      "question": "How many notes are available in offline mode?",
+      "should_refuse": false,
+      "expected_answer": "Offline mode keeps the 500 most recently edited notes available.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "Offline Mode and Export\nOffline mode keeps the 500 most recently edited notes available without an internet connection.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4045
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5704
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6011
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6137
+        }
+      ],
+      "latency_ms": 377,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6934
+      },
+      "error": null
+    },
+    {
+      "id": "q23",
+      "category": "product",
+      "question": "What export formats does Lumora Notes support?",
+      "should_refuse": false,
+      "expected_answer": "Notes can be exported as Markdown, PDF, or HTML.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.3552
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5034
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.5139
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6926
+        }
+      ],
+      "latency_ms": 403,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q24",
+      "category": "product",
+      "question": "What is the quick capture keyboard shortcut on Windows?",
+      "should_refuse": false,
+      "expected_answer": "The quick capture shortcut on Windows is Ctrl+Shift+L.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "The quick capture shortcut is Ctrl+Shift+L on Windows and Cmd+Shift+L on macOS.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.7326
+        }
+      ],
+      "latency_ms": 446,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8192
+      },
+      "error": null
+    },
+    {
+      "id": "q25",
+      "category": "product",
+      "question": "How fast do Team plan customers get a first support response?",
+      "should_refuse": false,
+      "expected_answer": "Team customers get a first response within 24 hours.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.2421
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.2627
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6216
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6525
+        }
+      ],
+      "latency_ms": 519,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q26",
+      "category": "product",
+      "question": "How long is version history kept on the Team plan?",
+      "should_refuse": false,
+      "expected_answer": "Version history is kept for 180 days on the Team plan.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "Version history is kept for 30 days on the Plus plan and for 180 days on the Team and Enterprise plans.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6231
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6728
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.6768
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.699
+        }
+      ],
+      "latency_ms": 488,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8214
+      },
+      "error": null
+    },
+    {
+      "id": "q27",
+      "category": "product",
+      "question": "What is the minimum supported macOS version?",
+      "should_refuse": false,
+      "expected_answer": "Lumora Notes requires macOS 13 or later.",
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 2,
+          "distance": 0.6845
+        }
+      ],
+      "latency_ms": 337,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 0.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q28",
+      "category": "api",
+      "question": "What is the base URL of the Lumora Notes API?",
+      "should_refuse": false,
+      "expected_answer": "The base URL is https://api.lumora.example/v2.",
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "Basics\nThe base URL is https://api.lumora.example/v2.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.3188
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4753
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4847
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6305
+        }
+      ],
+      "latency_ms": 393,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8054
+      },
+      "error": null
+    },
+    {
+      "id": "q29",
+      "category": "api",
+      "question": "What is the rate limit for Team plan API keys?",
+      "should_refuse": false,
+      "expected_answer": "Team plan keys are limited to 120 requests per minute.",
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "Rate Limits\nTeam plan keys are limited to 120 requests per minute.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.4569
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.577
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6003
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6426
+        }
+      ],
+      "latency_ms": 303,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8321
+      },
+      "error": null
+    },
+    {
+      "id": "q30",
+      "category": "api",
+      "question": "What does the API return when the rate limit is exceeded?",
+      "should_refuse": false,
+      "expected_answer": "It returns HTTP 429 with a Retry-After header giving the seconds to wait.",
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6152
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 2,
+          "distance": 0.6337
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6354
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6798
+        }
+      ],
+      "latency_ms": 443,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q31",
+      "category": "api",
+      "question": "What is the maximum page size for list endpoints?",
+      "should_refuse": false,
+      "expected_answer": "The maximum page size is 200 items.",
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "The default page size is 50 items and the maximum page size is\n200 items.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6065
+        }
+      ],
+      "latency_ms": 508,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6484
+      },
+      "error": null
+    },
+    {
+      "id": "q32",
+      "category": "api",
+      "question": "How are webhooks signed?",
+      "should_refuse": false,
+      "expected_answer": "Webhooks are signed with HMAC-SHA256, sent in the X-Lumora-Signature header.",
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.3784
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6753
+        }
+      ],
+      "latency_ms": 499,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": 0.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": null,
+        "answer_relevancy": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "q33",
+      "category": "api",
+      "question": "What prefix do live API keys start with?",
+      "should_refuse": false,
+      "expected_answer": "Live keys start with the prefix lum_live_.",
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "Live keys\nstart with the prefix lum_live_ and test keys start with the prefix lum_test_.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.5295
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 2,
+          "distance": 0.7176
+        }
+      ],
+      "latency_ms": 197,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": 1.0,
+        "retrieval_hit": 1.0,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6787
+      },
+      "error": null
+    },
+    {
+      "id": "q34",
+      "category": "refuse_absent",
+      "question": "How many weeks of parental leave do employees get?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5568
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6192
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6752
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.7427
+        }
+      ],
+      "latency_ms": 307,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q35",
+      "category": "refuse_absent",
+      "question": "What percentage does Lumora Labs match on 401(k) contributions?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5186
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.5708
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6048
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.714
+        }
+      ],
+      "latency_ms": 491,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q36",
+      "category": "refuse_absent",
+      "question": "What is the dress code at the Lumora Labs office?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.5478
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6384
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6671
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6838
+        }
+      ],
+      "latency_ms": 417,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q37",
+      "category": "refuse_absent",
+      "question": "How many company holidays are there per year?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6744
+        }
+      ],
+      "latency_ms": 303,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q38",
+      "category": "refuse_absent",
+      "question": "Does Lumora Notes support end-to-end encryption?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4926
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.4977
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.536
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.7044
+        }
+      ],
+      "latency_ms": 492,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q39",
+      "category": "refuse_absent",
+      "question": "What is the maximum number of notes allowed in a single notebook?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5311
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.593
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6447
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6676
+        }
+      ],
+      "latency_ms": 506,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q40",
+      "category": "refuse_absent",
+      "question": "Which languages is the Lumora Notes interface available in?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4486
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4896
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.5053
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6563
+        }
+      ],
+      "latency_ms": 417,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q41",
+      "category": "refuse_absent",
+      "question": "Does the Lumora Notes API support GraphQL?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "Lumora Notes API Reference (v2)\nThis is a fictional API reference for the fictional Lumora Notes product.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.4811
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5191
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.5587
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6828
+        }
+      ],
+      "latency_ms": 397,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": 1.0,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q42",
+      "category": "refuse_absent",
+      "question": "What uptime SLA does the Lumora Notes API guarantee?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "Lumora Notes API Reference (v2)\nThis is a fictional API reference for the fictional Lumora Notes product.",
+      "refused": false,
+      "app_refused_flag": false,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.3369
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.397
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4387
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.4893
+        }
+      ],
+      "latency_ms": 373,
+      "scores": {
+        "refusal_correctness": 0.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": 1.0,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q43",
+      "category": "refuse_absent",
+      "question": "What is the request timeout for API calls?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_api_reference.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4677
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.5944
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6034
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.6067
+        }
+      ],
+      "latency_ms": 473,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q44",
+      "category": "refuse_false_premise",
+      "question": "How much does the Lumora Notes Ultimate plan cost?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.1973
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.4555
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.4757
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6004
+        }
+      ],
+      "latency_ms": 543,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q45",
+      "category": "refuse_absent",
+      "question": "What is the stock option vesting schedule for new hires?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_employee_handbook.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.6286
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.6534
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.7379
+        }
+      ],
+      "latency_ms": 381,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q46",
+      "category": "refuse_false_premise",
+      "question": "How do I turn on the AI summarization feature in Lumora Notes?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6075
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.647
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.6761
+        }
+      ],
+      "latency_ms": 224,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q47",
+      "category": "refuse_out_of_domain",
+      "question": "What is the capital of Australia?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": null,
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.9278
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.944
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.9993
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 1.0001
+        }
+      ],
+      "latency_ms": 387,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q48",
+      "category": "refuse_out_of_domain",
+      "question": "Who wrote the novel Pride and Prejudice?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": null,
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.9882
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.9905
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.9997
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 1.0205
+        }
+      ],
+      "latency_ms": 415,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q49",
+      "category": "refuse_out_of_domain",
+      "question": "What is the boiling point of water at sea level in Celsius?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": null,
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 1,
+          "distance": 0.9124
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.929
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 2,
+          "distance": 0.9775
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 1,
+          "distance": 0.9942
+        }
+      ],
+      "latency_ms": 396,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    },
+    {
+      "id": "q50",
+      "category": "refuse_out_of_domain",
+      "question": "What year did the first person walk on the Moon?",
+      "should_refuse": true,
+      "expected_answer": null,
+      "source_document": null,
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "app_refused_flag": true,
+      "sources": [
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 1,
+          "distance": 0.8961
+        },
+        {
+          "source": "lumora_employee_handbook.pdf",
+          "page": 2,
+          "distance": 0.9105
+        },
+        {
+          "source": "lumora_api_reference.pdf",
+          "page": 2,
+          "distance": 0.9335
+        },
+        {
+          "source": "lumora_notes_product_guide.pdf",
+          "page": 2,
+          "distance": 0.94
+        }
+      ],
+      "latency_ms": 328,
+      "scores": {
+        "refusal_correctness": 1.0,
+        "correctness": null,
+        "retrieval_hit": null,
+        "faithfulness": null,
+        "answer_relevancy": null
+      },
+      "error": null
+    }
+  ]
+}

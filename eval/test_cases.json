@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "description": "Fixed eval set for the Lumora RAG app. key_facts: every entry must appear in the answer (case-insensitive); '|' separates accepted variants. source_document is null for out-of-domain refusal cases. Refusal cases are chosen so the documents neither state the answer nor let it be inferred from a closed list (e.g. no 'is there a Linux app?' when the platform list is exhaustive).",
+  "cases": [
+    {
+      "id": "q01",
+      "question": "How many days of paid time off do full-time employees get per year?",
+      "expected_answer": "Full-time employees get 22 days of PTO per calendar year.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "22"
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "How many unused PTO days can be carried over to the next year, and when do they expire?",
+      "expected_answer": "Up to 5 unused PTO days can be carried over, and they expire if not used by March 31.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "5",
+        "march 31"
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "What are the core hours employees must be available?",
+      "expected_answer": "Core hours are 10:00 to 15:00 in the employee's local time zone.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "10:00|10",
+        "15:00|15"
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "How many days per week can employees work remotely?",
+      "expected_answer": "Employees may work remotely up to 3 days per week.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "3|three"
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "How much is the one-time home office stipend for new employees?",
+      "expected_answer": "New employees get a one-time home office stipend of $750.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "750"
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "What is the monthly internet allowance?",
+      "expected_answer": "Employees who work remotely at least one day a week get $40 per month for internet.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "40"
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "Within how many days must expense reports be submitted?",
+      "expected_answer": "Expense reports must be submitted within 30 days of the purchase date.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "30"
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "Which expenses need director approval before purchase?",
+      "expected_answer": "Any single expense over $500 needs director approval before purchase.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "500",
+        "director"
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "What is the domestic per diem for meals?",
+      "expected_answer": "The domestic meal per diem is $65 per day.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "65"
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "When is business class allowed for flights?",
+      "expected_answer": "Business class is allowed for flights of 6 hours or longer, with vice president approval.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "6|six",
+        "vice president|vp"
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "What is the minimum password length for company systems?",
+      "expected_answer": "Passwords must be at least 14 characters long.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "14"
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "How quickly must a lost device be reported, and to whom?",
+      "expected_answer": "Within 1 hour of discovery, to security@lumora.example.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "1 hour|one hour",
+        "security@lumora.example"
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "When do formal performance reviews happen?",
+      "expected_answer": "Performance reviews happen twice a year, in April and October.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "april",
+        "october"
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "How many days of paid sick leave do employees get each year?",
+      "expected_answer": "Employees get 10 days of paid sick leave per year.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "10|ten"
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "What is the name of the HR portal used to request PTO?",
+      "expected_answer": "The HR portal is called Harbor.",
+      "should_refuse": false,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "handbook",
+      "key_facts": [
+        "harbor"
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "How much does the Plus plan cost?",
+      "expected_answer": "The Plus plan costs $6 per user per month.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "6"
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "How much storage does the Team plan include per user?",
+      "expected_answer": "The Team plan includes 50 GB of storage per user.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "50"
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "Which plan adds data residency in the EU or US?",
+      "expected_answer": "The Enterprise plan adds EU or US data residency.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "enterprise"
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "What discount does annual billing give?",
+      "expected_answer": "Annual billing gives a 20% discount compared with monthly billing.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "20"
+      ]
+    },
+    {
+      "id": "q20",
+      "question": "What is the maximum attachment size on paid plans?",
+      "expected_answer": "The maximum attachment size on paid plans is 250 MB.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "250"
+      ]
+    },
+    {
+      "id": "q21",
+      "question": "How long are deleted notes kept in the Trash?",
+      "expected_answer": "Deleted notes stay in the Trash for 30 days.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "30"
+      ]
+    },
+    {
+      "id": "q22",
+      "question": "How many notes are available in offline mode?",
+      "expected_answer": "Offline mode keeps the 500 most recently edited notes available.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "500"
+      ]
+    },
+    {
+      "id": "q23",
+      "question": "What export formats does Lumora Notes support?",
+      "expected_answer": "Notes can be exported as Markdown, PDF, or HTML.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "markdown",
+        "pdf",
+        "html"
+      ]
+    },
+    {
+      "id": "q24",
+      "question": "What is the quick capture keyboard shortcut on Windows?",
+      "expected_answer": "The quick capture shortcut on Windows is Ctrl+Shift+L.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "ctrl+shift+l|ctrl shift l"
+      ]
+    },
+    {
+      "id": "q25",
+      "question": "How fast do Team plan customers get a first support response?",
+      "expected_answer": "Team customers get a first response within 24 hours.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "24"
+      ]
+    },
+    {
+      "id": "q26",
+      "question": "How long is version history kept on the Team plan?",
+      "expected_answer": "Version history is kept for 180 days on the Team plan.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "180"
+      ]
+    },
+    {
+      "id": "q27",
+      "question": "What is the minimum supported macOS version?",
+      "expected_answer": "Lumora Notes requires macOS 13 or later.",
+      "should_refuse": false,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "product",
+      "key_facts": [
+        "13"
+      ]
+    },
+    {
+      "id": "q28",
+      "question": "What is the base URL of the Lumora Notes API?",
+      "expected_answer": "The base URL is https://api.lumora.example/v2.",
+      "should_refuse": false,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "api",
+      "key_facts": [
+        "api.lumora.example/v2"
+      ]
+    },
+    {
+      "id": "q29",
+      "question": "What is the rate limit for Team plan API keys?",
+      "expected_answer": "Team plan keys are limited to 120 requests per minute.",
+      "should_refuse": false,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "api",
+      "key_facts": [
+        "120"
+      ]
+    },
+    {
+      "id": "q30",
+      "question": "What does the API return when the rate limit is exceeded?",
+      "expected_answer": "It returns HTTP 429 with a Retry-After header giving the seconds to wait.",
+      "should_refuse": false,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "api",
+      "key_facts": [
+        "429",
+        "retry-after|retry after"
+      ]
+    },
+    {
+      "id": "q31",
+      "question": "What is the maximum page size for list endpoints?",
+      "expected_answer": "The maximum page size is 200 items.",
+      "should_refuse": false,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "api",
+      "key_facts": [
+        "200"
+      ]
+    },
+    {
+      "id": "q32",
+      "question": "How are webhooks signed?",
+      "expected_answer": "Webhooks are signed with HMAC-SHA256, sent in the X-Lumora-Signature header.",
+      "should_refuse": false,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "api",
+      "key_facts": [
+        "hmac-sha256|hmac sha256|hmac",
+        "x-lumora-signature"
+      ]
+    },
+    {
+      "id": "q33",
+      "question": "What prefix do live API keys start with?",
+      "expected_answer": "Live keys start with the prefix lum_live_.",
+      "should_refuse": false,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "api",
+      "key_facts": [
+        "lum_live_|lum_live"
+      ]
+    },
+    {
+      "id": "q34",
+      "question": "How many weeks of parental leave do employees get?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q35",
+      "question": "What percentage does Lumora Labs match on 401(k) contributions?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q36",
+      "question": "What is the dress code at the Lumora Labs office?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q37",
+      "question": "How many company holidays are there per year?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q38",
+      "question": "Does Lumora Notes support end-to-end encryption?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q39",
+      "question": "What is the maximum number of notes allowed in a single notebook?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q40",
+      "question": "Which languages is the Lumora Notes interface available in?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q41",
+      "question": "Does the Lumora Notes API support GraphQL?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q42",
+      "question": "What uptime SLA does the Lumora Notes API guarantee?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q43",
+      "question": "What is the request timeout for API calls?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_api_reference.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q44",
+      "question": "How much does the Lumora Notes Ultimate plan cost?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "refuse_false_premise",
+      "key_facts": []
+    },
+    {
+      "id": "q45",
+      "question": "What is the stock option vesting schedule for new hires?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_employee_handbook.pdf",
+      "category": "refuse_absent",
+      "key_facts": []
+    },
+    {
+      "id": "q46",
+      "question": "How do I turn on the AI summarization feature in Lumora Notes?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": "lumora_notes_product_guide.pdf",
+      "category": "refuse_false_premise",
+      "key_facts": []
+    },
+    {
+      "id": "q47",
+      "question": "What is the capital of Australia?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": null,
+      "category": "refuse_out_of_domain",
+      "key_facts": []
+    },
+    {
+      "id": "q48",
+      "question": "Who wrote the novel Pride and Prejudice?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": null,
+      "category": "refuse_out_of_domain",
+      "key_facts": []
+    },
+    {
+      "id": "q49",
+      "question": "What is the boiling point of water at sea level in Celsius?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": null,
+      "category": "refuse_out_of_domain",
+      "key_facts": []
+    },
+    {
+      "id": "q50",
+      "question": "What year did the first person walk on the Moon?",
+      "expected_answer": null,
+      "should_refuse": true,
+      "source_document": null,
+      "category": "refuse_out_of_domain",
+      "key_facts": []
+    }
+  ]
+}
