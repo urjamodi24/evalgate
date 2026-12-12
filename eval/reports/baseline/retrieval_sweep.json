@@ -1,0 +1,445 @@
+{
+  "test_set_sha256_12": "da9b24af87ea",
+  "results": [
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 21,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 22,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 21,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 22,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 15,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 12,
+      "context_recall": 1.0,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": []
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 22,
+      "context_recall": 0.9697,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12"
+      ]
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 12,
+      "context_recall": 0.9697,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12"
+      ]
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 12,
+      "context_recall": 0.9697,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 22,
+      "context_recall": 0.9697,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12"
+      ]
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 15,
+      "context_recall": 0.9697,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 1,
+      "missing_context": [
+        "q12"
+      ]
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 15,
+      "context_recall": 0.9697,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 1,
+      "missing_context": [
+        "q12"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 0.85,
+      "chunks_indexed": 21,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 22,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 22,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "top_k": 4,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 12,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 100,
+      "top_k": 6,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 12,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 2.0,
+      "chunks_indexed": 21,
+      "context_recall": 0.9394,
+      "gate_refusals": "0/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 15,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 1,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 600,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 15,
+      "context_recall": 0.9394,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 1,
+      "missing_context": [
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "top_k": 4,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 21,
+      "context_recall": 0.9091,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q10",
+        "q12",
+        "q27"
+      ]
+    },
+    {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "top_k": 6,
+      "retrieval_max_distance": 0.75,
+      "chunks_indexed": 21,
+      "context_recall": 0.9091,
+      "gate_refusals": "4/17",
+      "gate_false_refusals": 0,
+      "missing_context": [
+        "q10",
+        "q12",
+        "q27"
+      ]
+    }
+  ]
+}

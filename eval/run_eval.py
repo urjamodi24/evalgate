@@ -95,19 +95,27 @@ def upload_documents(client: httpx.Client, docs_dir: Path) -> list[dict]:
     return results
 
 
-def ask(client: httpx.Client, question: str, retries: int = 2) -> dict:
-    """POST /ask with a small retry on transport errors and 5xx (LLM APIs do blip)."""
+def ask(client: httpx.Client, question: str, retries: int = 3, sleep=time.sleep) -> dict:
+    """POST /ask, retrying transport errors and 5xx.
+
+    A 503 from the app means the LLM provider is rate-limiting; we wait the Retry-After it
+    sends (capped at 120 s) so a busy free tier slows the run down instead of failing cases.
+    """
     last: Exception | None = None
     for attempt in range(retries + 1):
+        wait = 2.0 * (attempt + 1)
         try:
             r = client.post("/ask", json={"question": question})
             if r.status_code < 500:
                 r.raise_for_status()
                 return r.json()
-            last = httpx.HTTPStatusError(f"HTTP {r.status_code}: {r.text[:200]}", request=r.request, response=r)
+            last = httpx.HTTPStatusError(f"HTTP {r.status_code}: {r.text[:300]}", request=r.request, response=r)
+            if r.status_code == 503 and (hint := r.headers.get("retry-after", "")).replace(".", "", 1).isdigit():
+                wait = min(120.0, float(hint))
         except httpx.TransportError as exc:
             last = exc
-        time.sleep(1.5 * (attempt + 1))
+        if attempt < retries:
+            sleep(wait)
     raise RuntimeError(str(last))
 
 

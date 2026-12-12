@@ -86,7 +86,9 @@ class Settings:
     # Bedrock model IDs vary by region and account; confirm yours in the Bedrock console.
     bedrock_model_id: str = field(default_factory=lambda: os.getenv("BEDROCK_MODEL_ID", "anthropic.claude-haiku-5-5"))
     aws_region: str = field(default_factory=lambda: os.getenv("AWS_REGION", "us-east-1"))
-    max_answer_tokens: int = field(default_factory=lambda: _get_int("MAX_ANSWER_TOKENS", 1024))
+    # Answers are 1-3 sentences. Free tiers count the requested max_tokens against the per-minute
+    # token budget, so asking for 1024 "just in case" cuts throughput for nothing.
+    max_answer_tokens: int = field(default_factory=lambda: _get_int("MAX_ANSWER_TOKENS", 512))
 
     chroma_dir: str = field(default_factory=lambda: os.getenv("CHROMA_DIR", "./data/chroma"))
     collection_name: str = field(default_factory=lambda: os.getenv("CHROMA_COLLECTION", "documents"))

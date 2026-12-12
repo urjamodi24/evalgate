@@ -18,6 +18,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.config import COMPAT_PRESETS, Settings, compat_api_key, compat_base_url
 from app.prompts import REFUSAL_MESSAGE, SYSTEM_PROMPT, USER_TEMPLATE, format_context
+from app.retry import call_with_retry
 from app.text import content_tokens, split_sentences
 
 
@@ -34,7 +35,7 @@ class LangChainGenerator:
             SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(content=USER_TEMPLATE.format(context=format_context(chunks), question=question)),
         ]
-        result = self._chat.invoke(messages)
+        result = call_with_retry(lambda: self._chat.invoke(messages), what="answer")
         content = result.content
         if isinstance(content, list):  # some providers return content blocks
             content = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
@@ -80,9 +81,9 @@ def build_generator(settings: Settings) -> AnswerGenerator:
                 max_tokens=settings.max_answer_tokens,
                 temperature=0,
                 reasoning_effort=effort,
-                # Free tiers return 429 with a Retry-After header when the per-minute budget is
-                # used up; the openai client waits and retries, so a run slows down instead of failing.
-                max_retries=8,
+                # Rate-limit waits are handled by app/retry.py (time budget, honors Retry-After);
+                # the SDK's own retries only cover quick blips.
+                max_retries=1,
                 timeout=120,
             )
         )

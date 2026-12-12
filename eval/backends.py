@@ -27,6 +27,7 @@ from typing import Protocol
 
 from app.config import COMPAT_PRESETS, compat_api_key, compat_base_url
 from app.embeddings import LocalMiniLMEmbeddings
+from app.retry import acall_with_retry
 from eval.scorers import is_refusal, lexical_faithfulness
 
 
@@ -103,7 +104,19 @@ class RagasBackend:
                 return await asyncio.to_thread(self._emb.embed_query, text)
 
         self.provider, self.model = provider, model
-        llm = llm_factory(model, provider=_ragas_provider(provider), client=_judge_client(provider), max_tokens=4096)
+        # max_tokens: judge outputs are small JSON. A large reservation counts against free-tier
+        # tokens-per-minute budgets and throttles the run. Reasoning models (gpt-oss on Groq)
+        # get low reasoning effort for the same reason.
+        extra = {}
+        if provider in COMPAT_PRESETS and COMPAT_PRESETS[provider].reasoning_effort:
+            extra["reasoning_effort"] = os.getenv("JUDGE_REASONING_EFFORT", COMPAT_PRESETS[provider].reasoning_effort)
+        llm = llm_factory(
+            model,
+            provider=_ragas_provider(provider),
+            client=_judge_client(provider),
+            max_tokens=int(os.getenv("JUDGE_MAX_TOKENS", "1536")),
+            **extra,
+        )
         self._faithfulness = Faithfulness(llm=llm)
         # strictness = how many questions the judge generates per answer (one call each by
         # default in RAGAS). 1 keeps a full run inside free-tier request budgets; raise it for
@@ -130,10 +143,18 @@ class RagasBackend:
         if fixed is not None:
             return fixed
         async with self._sem:
-            faith = await self._faithfulness.ascore(user_input=question, response=answer, retrieved_contexts=contexts)
+            # Each judge call waits out free-tier rate limits (app/retry.py) instead of failing.
+            faith = await acall_with_retry(
+                lambda: self._faithfulness.ascore(user_input=question, response=answer, retrieved_contexts=contexts),
+                what="judge-faithfulness",
+            )
             rel = None
             if not should_refuse:
-                rel = (await self._relevancy.ascore(user_input=question, response=answer)).value
+                rel = (
+                    await acall_with_retry(
+                        lambda: self._relevancy.ascore(user_input=question, response=answer), what="judge-relevancy"
+                    )
+                ).value
         return {"faithfulness": _clean(faith.value), "answer_relevancy": _clean(rel)}
 
 
@@ -156,9 +177,8 @@ def _judge_client(provider: str):
     if provider in COMPAT_PRESETS:
         from openai import AsyncOpenAI
 
-        # max_retries: the openai client honors Retry-After on 429s, so free-tier rate limits
-        # slow the run down instead of failing it.
-        return AsyncOpenAI(base_url=compat_base_url(provider), api_key=compat_api_key(provider), max_retries=8)
+        # Long rate-limit waits are handled by acall_with_retry; the SDK only retries quick blips.
+        return AsyncOpenAI(base_url=compat_base_url(provider), api_key=compat_api_key(provider), max_retries=1)
     if provider == "anthropic":
         from anthropic import AsyncAnthropic  # ANTHROPIC_API_KEY
 
