@@ -25,6 +25,7 @@ import os
 os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 from typing import Protocol
 
+from app.config import COMPAT_PRESETS, compat_api_key, compat_base_url
 from app.embeddings import LocalMiniLMEmbeddings
 from eval.scorers import is_refusal, lexical_faithfulness
 
@@ -77,8 +78,10 @@ class LexicalBackend:
 class RagasBackend:
     """RAGAS metrics with a configurable judge.
 
-    JUDGE_PROVIDER = anthropic | openai | bedrock, JUDGE_MODEL = model id.
-    Use a judge at least as strong as the app's model: a weak judge under-counts hallucinations.
+    JUDGE_PROVIDER = groq | gemini | ollama (free) or anthropic | openai | bedrock (paid),
+    JUDGE_MODEL = model id. Use a judge at least as strong as the app's model: a weak judge
+    under-counts hallucinations. On free tiers, use a *different model* from the app's so the two
+    don't share one per-model rate limit (the Groq defaults do this: 20b answers, 120b judges).
     """
 
     name = "ragas"
@@ -102,7 +105,11 @@ class RagasBackend:
         self.provider, self.model = provider, model
         llm = llm_factory(model, provider=_ragas_provider(provider), client=_judge_client(provider), max_tokens=4096)
         self._faithfulness = Faithfulness(llm=llm)
-        self._relevancy = AnswerRelevancy(llm=llm, embeddings=_LocalEmb())
+        # strictness = how many questions the judge generates per answer (one call each by
+        # default in RAGAS). 1 keeps a full run inside free-tier request budgets; raise it for
+        # a less noisy score when quota isn't a concern.
+        self.strictness = int(os.getenv("RAGAS_RELEVANCY_STRICTNESS", "1"))
+        self._relevancy = AnswerRelevancy(llm=llm, embeddings=_LocalEmb(), strictness=self.strictness)
         self._sem = asyncio.Semaphore(max_concurrency)
 
     def describe(self) -> dict:
@@ -115,6 +122,7 @@ class RagasBackend:
             "judge_model": self.model,
             "faithfulness": "ragas Faithfulness (claim-level support by judge LLM)",
             "answer_relevancy": "ragas AnswerRelevancy (judge-generated questions vs. real question, MiniLM embeddings)",
+            "relevancy_strictness": self.strictness,
         }
 
     async def ascore(self, question: str, answer: str, contexts: list[str], should_refuse: bool) -> dict:
@@ -137,12 +145,20 @@ def _clean(value) -> float | None:
 
 
 def _ragas_provider(provider: str) -> str:
-    # The Bedrock client below speaks the Anthropic Messages API, so RAGAS treats it as Anthropic.
+    # Free presets speak the OpenAI protocol; the Bedrock client speaks the Anthropic one.
+    if provider in COMPAT_PRESETS:
+        return "openai"
     return {"bedrock": "anthropic"}.get(provider, provider)
 
 
 def _judge_client(provider: str):
     """Async clients: RAGAS' ascore() needs them. Credentials come from the standard env vars."""
+    if provider in COMPAT_PRESETS:
+        from openai import AsyncOpenAI
+
+        # max_retries: the openai client honors Retry-After on 429s, so free-tier rate limits
+        # slow the run down instead of failing it.
+        return AsyncOpenAI(base_url=compat_base_url(provider), api_key=compat_api_key(provider), max_retries=8)
     if provider == "anthropic":
         from anthropic import AsyncAnthropic  # ANTHROPIC_API_KEY
 
@@ -155,10 +171,13 @@ def _judge_client(provider: str):
         from anthropic import AsyncAnthropicBedrock  # AWS credential chain
 
         return AsyncAnthropicBedrock(aws_region=os.getenv("AWS_REGION", "us-east-1"))
-    raise ValueError(f"Unsupported JUDGE_PROVIDER {provider!r}; use anthropic, openai or bedrock")
+    raise ValueError(f"Unsupported JUDGE_PROVIDER {provider!r}; use groq, gemini, ollama, anthropic, openai or bedrock")
 
 
 DEFAULT_JUDGE_MODELS = {
+    "groq": "openai/gpt-oss-120b",
+    "gemini": "gemini-3.1-flash-lite",
+    "ollama": "llama3.1:8b",
     "anthropic": "claude-sonnet-5-5",
     "openai": "gpt-4o",
     "bedrock": "anthropic.claude-sonnet-5-5",
@@ -171,6 +190,6 @@ def build_backend(choice: str = "auto") -> MetricBackend:
     if choice == "lexical" or (choice == "auto" and not provider):
         return LexicalBackend()
     if not provider:
-        raise SystemExit("--judge ragas requires JUDGE_PROVIDER (anthropic, openai or bedrock)")
+        raise SystemExit("--judge ragas requires JUDGE_PROVIDER (groq, gemini, ollama, anthropic, openai or bedrock)")
     model = os.getenv("JUDGE_MODEL") or DEFAULT_JUDGE_MODELS.get(provider, "")
-    return RagasBackend(provider, model, max_concurrency=int(os.getenv("JUDGE_CONCURRENCY", "4")))
+    return RagasBackend(provider, model, max_concurrency=int(os.getenv("JUDGE_CONCURRENCY", "2")))

@@ -1,19 +1,22 @@
 """LLM provider selection.
 
-Design decision: one small `AnswerGenerator` interface with four implementations, picked by
-LLM_PROVIDER. The three hosted providers go through LangChain chat models so the calling code
-is identical; `extractive` is a no-LLM baseline that returns the best-matching context
-sentence. It exists so tests, local demos and fork PRs (which can't see CI secrets) run end to
-end for free. It is a baseline, not a stand-in for real model quality: reports record which
+Design decision: one small `AnswerGenerator` interface, picked by LLM_PROVIDER. Every LLM
+provider goes through a LangChain chat model, so the calling code is identical. The free ones
+(groq, gemini, ollama) are reached through their OpenAI-compatible endpoints (presets in
+app/config.py); anthropic, openai and bedrock are optional paid alternatives.
+
+`extractive` is a no-LLM baseline that returns the best-matching context sentence. It exists so
+tests and local demos run end to end with no key and no network. It is a baseline, not a stand-in for real model quality: reports record which
 provider produced them.
 """
 from __future__ import annotations
 
+import os
 from typing import Protocol
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.config import Settings
+from app.config import COMPAT_PRESETS, Settings, compat_api_key, compat_base_url
 from app.prompts import REFUSAL_MESSAGE, SYSTEM_PROMPT, USER_TEMPLATE, format_context
 from app.text import content_tokens, split_sentences
 
@@ -64,6 +67,25 @@ def build_generator(settings: Settings) -> AnswerGenerator:
     provider = settings.llm_provider
     if provider == "extractive":
         return ExtractiveGenerator()
+    if provider in COMPAT_PRESETS:
+        from langchain_openai import ChatOpenAI
+
+        preset = COMPAT_PRESETS[provider]
+        effort = os.getenv("LLM_REASONING_EFFORT", preset.reasoning_effort or "") or None
+        return LangChainGenerator(
+            ChatOpenAI(
+                model=settings.compat_model,
+                base_url=compat_base_url(provider),
+                api_key=compat_api_key(provider),
+                max_tokens=settings.max_answer_tokens,
+                temperature=0,
+                reasoning_effort=effort,
+                # Free tiers return 429 with a Retry-After header when the per-minute budget is
+                # used up; the openai client waits and retries, so a run slows down instead of failing.
+                max_retries=8,
+                timeout=120,
+            )
+        )
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic  # reads ANTHROPIC_API_KEY
 

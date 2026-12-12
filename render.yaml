@@ -1,0 +1,31 @@
+# Render Blueprint: the free hosting for the live demo. Create it once in the Render dashboard
+# (New > Blueprint > pick this repo); see DEPLOY.md.
+#
+# autoDeploy is off on purpose: Render must NOT deploy every push to main. Deploys come only
+# from .github/workflows/deploy.yml, which runs after the eval gate passed for that commit.
+services:
+  - type: web
+    name: evalgate
+    runtime: docker
+    plan: free # 512 MB RAM, 0.1 CPU, spins down after 15 min idle; no credit card
+    dockerfilePath: ./Dockerfile
+    branch: main
+    autoDeploy: false
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false # secret: Render asks for it when the Blueprint is created
+      - key: CHUNK_SIZE
+        value: "1000"
+      - key: CHUNK_OVERLAP
+        value: "100"
+      - key: TOP_K
+        value: "4"
+      - key: RETRIEVAL_MAX_DISTANCE
+        value: "0.75"
+      - key: MAX_UPLOAD_MB
+        value: "5" # small instance: keep public uploads small

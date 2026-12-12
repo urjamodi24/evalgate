@@ -217,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--judge", choices=("auto", "ragas", "lexical"), default=os.getenv("EVAL_JUDGE", "auto"))
     p.add_argument("--label", default=os.getenv("EVAL_LABEL", ""), help="free-text tag, e.g. baseline-chunk500")
     p.add_argument("--skip-upload", action="store_true", help="documents are already indexed")
-    p.add_argument("--concurrency", type=int, default=int(os.getenv("EVAL_CONCURRENCY", "4")))
+    p.add_argument("--concurrency", type=int, default=int(os.getenv("EVAL_CONCURRENCY", "2")))
     p.add_argument("--limit", type=int, default=None, help="only run the first N cases (smoke test)")
     p.add_argument("--health-timeout", type=float, default=120)
     args = p.parse_args(argv)
@@ -228,7 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     backend = build_backend(args.judge)
 
     started = datetime.now(timezone.utc)
-    with httpx.Client(base_url=args.base_url, timeout=90) as client:
+    # Generous timeout: on free tiers the app may wait out a 429 Retry-After before answering.
+    with httpx.Client(base_url=args.base_url, timeout=float(os.getenv("EVAL_REQUEST_TIMEOUT", "300"))) as client:
         health = wait_for_health(client, args.health_timeout)
         print(f"App healthy at {args.base_url} ({health['config']})")
         if not args.skip_upload:

@@ -73,3 +73,18 @@ def test_rejects_fake_pdf_extension(client):
 
 def test_question_validation(client):
     assert client.post("/ask", json={"question": ""}).status_code == 422
+
+
+def test_seed_documents_on_startup(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "extractive")
+    monkeypatch.setenv("CHROMA_DIR", str(tmp_path / "chroma"))
+    monkeypatch.setenv("CHROMA_COLLECTION", "seeded")
+    monkeypatch.setenv("SEED_DOCS_DIR", str(PDF.parent))
+    get_settings.cache_clear()
+    from app.main import app
+
+    with TestClient(app) as c:
+        assert c.get("/health").json()["chunks_indexed"] > 0
+        body = c.post("/ask", json={"question": "How many days of paid time off do full-time employees get per year?"}).json()
+        assert "22" in body["answer"]
+    get_settings.cache_clear()

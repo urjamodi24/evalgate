@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
@@ -22,9 +23,32 @@ logging.basicConfig(
 )
 
 
+logger = logging.getLogger("app")
+
+
+def seed_documents(rag: RagService, directory: str) -> int:
+    """Index the PDFs in SEED_DOCS_DIR if the index is empty.
+
+    Free hosts (Render's free tier) have no persistent disk: every restart or spin-down starts
+    with an empty Chroma directory. Seeding the demo documents on startup means the live URL
+    answers questions right away instead of after a manual upload. Upload stays idempotent, so
+    the eval re-uploading the same files changes nothing.
+    """
+    if rag.count_chunks() > 0:
+        return 0
+    seeded = 0
+    for pdf in sorted(Path(directory).glob("*.pdf")):
+        rag.ingest_pdf(pdf.name, pdf.read_bytes())
+        seeded += 1
+    logger.info("seeded documents=%d from=%s", seeded, directory)
+    return seeded
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.rag = RagService(get_settings())
+    if seed_dir := os.getenv("SEED_DOCS_DIR"):
+        seed_documents(app.state.rag, seed_dir)
     yield
 
 

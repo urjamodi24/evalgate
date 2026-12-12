@@ -1,0 +1,64 @@
+# Deploy to Render's free tier, but only a main commit that passed the Eval workflow.
+#
+# Why workflow_run: it fires after "Eval" finishes. We require that it succeeded and was a
+# push to main, then deploy exactly that commit (head_sha) through Render's API, so what goes
+# live is what was tested even if main has moved on. Render's own auto-deploy is turned off in
+# render.yaml, so this workflow is the only way code reaches production.
+#
+# Off until you set it up (DEPLOY.md): repository variable DEPLOY_ENABLED=true, secret
+# RENDER_API_KEY, variables RENDER_SERVICE_ID and RENDER_SERVICE_URL.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [Eval]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Never run two deploys at once, and never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Render
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production # lets you add a manual approval in GitHub settings
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      RENDER_SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install deploy dependency
+        run: pip install httpx==0.29.0
+
+      # Builds the image on Render from this commit, waits until it's live, then calls the
+      # live /health and /ask. A failed build or a broken service turns this job red.
+      - name: Deploy evaluated commit and smoke-test it
+        run: python -m deploy.render_deploy --commit "${{ github.event.workflow_run.head_sha }}"
+
+      - name: Summary
+        if: success()
+        run: |
+          {
+            echo "## Deployed ✅"
+            echo ""
+            echo "Commit \`${{ github.event.workflow_run.head_sha }}\` passed the eval gate and is live at $RENDER_SERVICE_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

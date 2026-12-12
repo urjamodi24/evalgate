@@ -8,14 +8,16 @@
 - ✅ **(You)** Create the GitHub repo `urjamodi24/evalgate` and the `Desktop\EvalGate` folder.
 - ⬜ **(You)** Clone the repo into the folder, or `git init` there and add the remote:
   `git remote add origin https://github.com/urjamodi24/evalgate.git`
-- ⬜ **(You)** Get one LLM API key: Anthropic (console.anthropic.com), OpenAI, or AWS Bedrock access.
+- ⬜ **(You)** Get a **free** Groq API key at https://console.groq.com/keys (no credit card).
   You need it for real numbers. Everything else runs without a key.
+  Alternatives, also free: a Google AI Studio key (https://aistudio.google.com/apikey), or
+  Ollama (https://ollama.com) to run a model on your own computer with no key at all.
 
 ## Phase 1: RAG app ✅
 
 1. ✅ `app/config.py`: all settings come from env vars (provider, model, chunk size, overlap, top-k, refusal distance).
 2. ✅ `app/embeddings.py`: free local embeddings (all-MiniLM-L6-v2).
-3. ✅ `app/llm.py`: provider switch (anthropic / openai / bedrock / extractive offline mode).
+3. ✅ `app/llm.py`: provider switch (free: groq / gemini / ollama / extractive offline mode; optional paid: anthropic / openai / bedrock).
 4. ✅ `app/prompts.py`: "answer only from context" prompt and the exact refusal sentence.
 5. ✅ `app/rag.py`: PDF → pages → chunks → Chroma, and question → retrieve → distance gate → LLM → answer + citations.
 6. ✅ `app/main.py`: FastAPI `POST /upload`, `POST /ask`, `GET /health`.
@@ -41,27 +43,34 @@ pytest
 uvicorn app.main:app --port 8000          (terminal 1)
 python -m eval.run_eval --label first-run (terminal 2)
 ```
+That runs offline with no key. For real (free) LLM numbers, put `LLM_PROVIDER=groq`,
+`JUDGE_PROVIDER=groq` and your `GROQ_API_KEY` in `.env`, restart the app, and run the eval again.
 
-## Phase 3: CI/CD ⬜ (we check in before starting)
+## Phase 3: CI/CD ✅ (code done; GitHub settings are yours)
 
-16. ⬜ `eval/check_thresholds.py`: reads the report and exits 1 if faithfulness < `EVAL_MIN_FAITHFULNESS` (0.85) or refusal_correctness < `EVAL_MIN_REFUSAL_CORRECTNESS` (0.90).
-17. ⬜ `.github/workflows/eval.yml`: on every PR to main, run docker-compose up, then the eval, then the threshold check. Upload the report as an artifact and write a job summary.
-18. ⬜ `.github/workflows/deploy.yml`: runs on push to main, only if eval passed.
-19. ⬜ **(You)** Add repo secrets in GitHub (Settings → Secrets and variables → Actions): `ANTHROPIC_API_KEY` (or OpenAI), plus AWS ones for deploy.
-20. ⬜ **(You)** Turn on branch protection for `main` and require the "eval" check, so a failing eval blocks the merge.
-21. ⬜ Open a test PR that deliberately breaks something (for example removing the refusal rule from the prompt) and screenshot the blocked merge. That screenshot is good resume evidence.
+16. ✅ `eval/check_thresholds.py`: exits 1 if faithfulness < `EVAL_MIN_FAITHFULNESS` (0.85) or refusal_correctness < `EVAL_MIN_REFUSAL_CORRECTNESS` (0.90). Fails closed on missing metrics or request errors. 9 tests.
+17. ✅ `Dockerfile` + `docker-compose.yml`: CI starts the real container image.
+18. ✅ `.github/workflows/eval.yml`: on every PR to main, pytest, then docker compose up, eval, gate. Uploads the report artifact and writes a score table to the run page.
+19. ✅ `.github/workflows/deploy.yml`: runs after Eval passes on a push to main and deploys exactly that commit. Off until `DEPLOY_ENABLED=true` (Phase 4).
+20. ⬜ **(You)** Push the code to GitHub.
+21. ⬜ **(You)** Add the free `GROQ_API_KEY` secret (see docs/CI_SETUP.md).
+22. ⬜ **(You)** Open one PR so the checks appear, then add a branch rule on `main` requiring **Unit tests** and **LLM eval gate**.
+23. ⬜ **(You + me)** Demo PR that deliberately breaks the refusal rule, to screenshot the blocked merge (steps in docs/CI_SETUP.md).
 
-## Phase 4: Docker + AWS ⬜
+## Phase 4: Docker + free deployment ✅ (code done; Render account is yours)
 
-22. ⬜ `Dockerfile`: multi-stage, slim, non-root, embedding model baked in.
-23. ⬜ `docker-compose.yml`: app + Chroma volume + health check.
-24. ⬜ `DEPLOY.md`: S3, ECR, ECS Fargate task definition, CloudWatch logs, least-privilege IAM, EC2 fallback.
-25. ⬜ Optional: Terraform for the core AWS resources. Nothing gets deployed.
+24. ✅ `Dockerfile` (multi-stage, slim, non-root, model baked in, seeds demo PDFs, listens on `$PORT`) and `docker-compose.yml`.
+25. ✅ `render.yaml`: free Render web service, auto-deploy off.
+26. ✅ `deploy/render_deploy.py` + `.github/workflows/deploy.yml`: after Eval passes on main, deploy that exact commit, wait until live, smoke-test the URL. 6 tests.
+27. ✅ `DEPLOY.md`: runbook, plus how the same design maps to AWS (for interviews).
+28. ⬜ **(You)** Sign up at render.com with GitHub (no card). New → Blueprint → pick the repo → paste your Groq key.
+29. ⬜ **(You)** Create a Render API key; add GitHub secret `RENDER_API_KEY` and variables `RENDER_SERVICE_ID`, `RENDER_SERVICE_URL`, `DEPLOY_ENABLED=true` (DEPLOY.md, step 2).
+30. ⬜ **(You)** Merge a small PR and watch Eval → Deploy → "Deployed ✅".
 
 ## Phase 5: README + results ⬜
 
-26. ⬜ **(You + me)** Run the eval with a real LLM, baseline config (for example `CHUNK_SIZE=500`, `CHUNK_OVERLAP=0`).
-27. ⬜ Change one knob (for example `CHUNK_SIZE=1000`, `CHUNK_OVERLAP=100`, or the refusal gate) and run again.
-28. ⬜ Commit both reports to `eval/reports/baseline/` and fill the before/after table from them. No invented numbers.
-29. ⬜ Final README: description, Mermaid diagram, stack table with the reasons, results, what I learned, cost note, 3-command setup.
-30. ⬜ **(You)** Pin the repo on your GitHub profile and add one resume bullet that quotes the real numbers.
+31. ⬜ **(You + me)** Run the eval with a real LLM, baseline config (for example `CHUNK_SIZE=500`, `CHUNK_OVERLAP=0`).
+32. ⬜ Change one knob (for example `CHUNK_SIZE=1000`, `CHUNK_OVERLAP=100`, or the refusal gate) and run again.
+33. ⬜ Commit both reports to `eval/reports/baseline/` and fill the before/after table from them. No invented numbers.
+34. ⬜ Final README: description, Mermaid diagram, stack table with the reasons, results, what I learned, cost note, 3-command setup.
+35. ⬜ **(You)** Pin the repo on your GitHub profile and add one resume bullet that quotes the real numbers.

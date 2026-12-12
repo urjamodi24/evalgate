@@ -1,0 +1,17 @@
+.git
+.github
+deploy
+render.yaml
+.venv
+venv
+data
+eval/*
+!eval/documents
+eval/documents/source
+tests
+docs
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.env
+*.md

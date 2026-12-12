@@ -11,7 +11,52 @@ import os
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-VALID_PROVIDERS = ("anthropic", "openai", "bedrock", "extractive")
+VALID_PROVIDERS = ("groq", "gemini", "ollama", "anthropic", "openai", "bedrock", "extractive")
+
+
+@dataclass(frozen=True)
+class CompatPreset:
+    """A provider reached through its OpenAI-compatible endpoint (same client code, different URL)."""
+
+    base_url: str
+    key_env: str | None  # env var holding the API key; None = no key needed
+    model_env: str
+    default_model: str
+    reasoning_effort: str | None = None
+
+
+# Free options first. Design decision: all three speak the OpenAI chat-completions protocol, so
+# one code path (LangChain's ChatOpenAI / the openai SDK with base_url) covers them all, and
+# switching provider is an env var, not a code change.
+# - groq:   hosted, free API key with no credit card; per-model rate limits (see docs/CI_SETUP.md).
+# - gemini: Google AI Studio free tier, free API key with no credit card.
+# - ollama: a model running on your own machine; no key, no limits, no cost.
+COMPAT_PRESETS: dict[str, CompatPreset] = {
+    # gpt-oss is a reasoning model; "low" keeps hidden reasoning tokens (which count against
+    # the free per-minute token budget) small. Short factual answers don't need more.
+    "groq": CompatPreset("https://api.groq.com/openai/v1", "GROQ_API_KEY", "GROQ_MODEL", "openai/gpt-oss-20b", "low"),
+    "gemini": CompatPreset(
+        "https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.1-flash-lite"
+    ),
+    "ollama": CompatPreset("http://localhost:11434/v1", None, "OLLAMA_MODEL", "llama3.2:3b"),
+}
+
+
+def compat_base_url(provider: str) -> str:
+    preset = COMPAT_PRESETS[provider]
+    if provider == "ollama":
+        return os.getenv("OLLAMA_BASE_URL", preset.base_url)
+    return preset.base_url
+
+
+def compat_api_key(provider: str) -> str:
+    preset = COMPAT_PRESETS[provider]
+    if preset.key_env is None:
+        return "ollama"  # the OpenAI client requires a non-empty key; Ollama ignores it
+    key = os.getenv(preset.key_env, "")
+    if not key:
+        raise RuntimeError(f"{provider} needs {preset.key_env}; get a free key and put it in .env")
+    return key
 
 
 def _get_int(name: str, default: int) -> int:
@@ -27,7 +72,15 @@ def _get_float(name: str, default: float) -> float:
 @dataclass(frozen=True)
 class Settings:
     llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "extractive").lower())
-    # Small, cheap models by default: the app only has to read a few chunks and answer.
+    # Model for the OpenAI-compatible presets (groq / gemini / ollama), from GROQ_MODEL etc.
+    compat_model: str = field(
+        default_factory=lambda: (
+            os.getenv(COMPAT_PRESETS[p].model_env) or COMPAT_PRESETS[p].default_model
+            if (p := os.getenv("LLM_PROVIDER", "extractive").lower()) in COMPAT_PRESETS
+            else ""
+        )
+    )
+    # Paid providers (optional). Small, cheap models by default: the app only has to read a few chunks and answer.
     anthropic_model: str = field(default_factory=lambda: os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5"))
     openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
     # Bedrock model IDs vary by region and account; confirm yours in the Bedrock console.
@@ -68,6 +121,8 @@ class Settings:
 
     @property
     def model_name(self) -> str:
+        if self.llm_provider in COMPAT_PRESETS:
+            return self.compat_model
         return {
             "anthropic": self.anthropic_model,
             "openai": self.openai_model,

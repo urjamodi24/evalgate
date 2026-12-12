@@ -8,7 +8,7 @@ Each phase ends with something that runs, and with a sentence you can say in an 
 
 ---
 
-## Phase 1: The RAG app (the system under test)
+## Phase 1: The RAG app (the system under test) ✅
 
 **Build**
 - `POST /upload`: PDF in, text extracted per page, split with a recursive character
@@ -17,8 +17,8 @@ Each phase ends with something that runs, and with a sentence you can say in an 
   call the LLM with a strict "answer only from context" prompt. Returns the answer, a
   `refused` flag, and source citations (file, page, chunk text, distance).
 - `GET /health` for container health checks.
-- One provider switch, `LLM_PROVIDER=anthropic | openai | bedrock | extractive`. The
-  `extractive` provider needs no API key, so tests and fork PRs can run end to end for free.
+- One provider switch, `LLM_PROVIDER`. Free: `groq`, `gemini`, `ollama`, `extractive`.
+  Optional paid: `anthropic`, `openai`, `bedrock`. The `extractive` provider needs no API key, so tests and local demos run end to end for free.
 
 **Deliverables:** `app/`, `requirements.txt`, `.env.example`, API tests.
 
@@ -28,7 +28,7 @@ var, because the point was to change one knob and let the eval tell me if it hel
 
 ---
 
-## Phase 2: The evaluation harness (the star)
+## Phase 2: The evaluation harness (the star) ✅
 
 **Build**
 - Three fictional company PDFs (handbook, product guide, API reference), generated from
@@ -54,7 +54,7 @@ production is wrong, everything downstream is wrong, so I test the judge before 
 
 ---
 
-## Phase 3: CI/CD with GitHub Actions  ← check in with you before starting
+## Phase 3: CI/CD with GitHub Actions ✅
 
 **Build**
 - `.github/workflows/eval.yml`: on every PR to `main`, build and start the app with
@@ -63,10 +63,13 @@ production is wrong, everything downstream is wrong, so I test the judge before 
   `refusal_correctness < EVAL_MIN_REFUSAL` (default 0.90). Upload the report as an artifact
   and post a summary to the job page.
 - `.github/workflows/deploy.yml`: runs only on push to `main`, and only if the eval run for
-  that commit passed (`workflow_run` + conclusion check). Pushes to ECR, updates ECS.
+  that commit passed (`workflow_run` + conclusion check). Deploys that commit to Render (free).
 - Branch protection on `main` requiring the eval check, so a failing eval blocks the merge.
-- API keys come from GitHub Secrets. PRs from forks (no secrets) fall back to the
-  `extractive` provider so CI never hard-fails for a missing key.
+- Runs on free resources: Groq's free tier for the app model and the judge. The key comes
+  from GitHub Secrets. The gate fails closed: no key, no pass. PRs from forks
+  (which get no secrets) must be re-run by a maintainer.
+- A minimal Dockerfile + docker-compose land here too, because CI starts the app with them.
+  Phase 4 hardens them and adds the AWS runbook.
 
 **What you can say:** "Prompt and retrieval changes go through the same merge gate as code.
 A PR that drops refusal correctness below 0.90 cannot merge, and the report artifact shows
@@ -74,18 +77,22 @@ exactly which questions regressed."
 
 ---
 
-## Phase 4: Docker + AWS
+## Phase 4: Docker + free deployment ✅
 
 **Build**
-- Multi-stage `Dockerfile` (build wheels in a builder stage, slim runtime, non-root user,
-  embedding model baked in so cold starts don't download 80 MB).
-- `docker-compose.yml`: app + named volume for Chroma persistence + health check.
-- `DEPLOY.md` runbook: S3 bucket for PDFs, ECR repo, ECS Fargate task definition and
-  service, CloudWatch log group, least-privilege IAM (task role vs execution role),
-  EC2 fallback. Terraform for the core resources as a bonus. No real deployment.
+- Multi-stage `Dockerfile` (slim, non-root, embedding model baked in, demo PDFs seeded on
+  startup because free hosts have no persistent disk, listens on `$PORT`).
+- `docker-compose.yml`: app + named volume for Chroma + health check.
+- **Free hosting on Render** (no credit card): `render.yaml` Blueprint with auto-deploy off.
+  `deploy.yml` deploys only commits that passed the eval, pins the exact commit through
+  Render's API, waits until it's live, and smoke-tests the live URL.
+- `DEPLOY.md` runbook: setup, operations, rollback, security, and a section mapping the same
+  design onto AWS (ECR, ECS Fargate, S3, CloudWatch, least-privilege IAM) for interviews.
+  AWS isn't used because it isn't free.
 
-**What you can say:** "I picked Fargate over EC2 because there's no host to patch and it
-scales to the task, and I can explain when EC2 would be cheaper."
+**What you can say:** "Production only ever runs a commit that passed the eval. The deploy
+pins the evaluated SHA, waits for the rollout, and fails the pipeline if the live service
+can't answer a known question."
 
 ---
 
@@ -109,6 +116,6 @@ reports, so anyone can rerun it."
 
 | When | What | Why |
 |---|---|---|
-| Before real numbers (Phase 2 runs, Phase 5 table) | One LLM API key: Anthropic, OpenAI, or AWS Bedrock access | The app's answers and the RAGAS judge need a real model. A full 50-question run with a small model costs cents. |
+| Before real numbers (Phase 2 runs, Phase 5 table) | A **free** Groq API key (no credit card). Gemini's free key or a local Ollama model also work | The app's answers and the RAGAS judge need a real model. Everything in this project runs at $0. |
 | Phase 3 | A GitHub repo (private is fine) | To run Actions and set branch protection |
-| Phase 4 (optional) | Nothing. Deployment is a runbook only | You said not to deploy |
+| Phase 4 | A free Render account (sign in with GitHub, no card) and a Render API key | Free hosting for the live demo |
