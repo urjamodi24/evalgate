@@ -92,7 +92,9 @@ request cap is what limits you: you can do a handful of full runs per day. If yo
 - set `EVAL_JUDGE=lexical` for that run (no judge calls at all; the report says so).
 
 Free-tier terms change. Check Groq's and Google's pages before relying on exact numbers.
-The `concurrency` setting cancels outdated runs when you push again to the same PR.
+The `concurrency` setting cancels outdated runs when you push again to the same PR, and
+only one LLM eval runs at a time across the repo (others wait), so a PR run and a `main` run
+never split the same free quota.
 
 **Privacy note:** free tiers may use your prompts to improve the provider's products.
 Everything sent here is the fictional Lumora documents, so that's fine for this project.

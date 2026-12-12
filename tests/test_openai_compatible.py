@@ -14,9 +14,12 @@ import time
 import pytest
 import uvicorn
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 calls: list[dict] = []
 fake = FastAPI()
+# How many upcoming requests get a 429 first, like a free tier with a full per-minute budget.
+rate_limit = {"remaining": 0}
 
 
 def _completion(content: str) -> dict:
@@ -30,6 +33,14 @@ def _completion(content: str) -> dict:
 @fake.post("/v1/chat/completions")
 async def chat(request: Request):
     body = await request.json()
+    if rate_limit["remaining"] > 0:
+        rate_limit["remaining"] -= 1
+        return JSONResponse(
+            status_code=429,
+            headers={"retry-after": "1"},
+            content={"error": {"message": "Rate limit reached for model on tokens per minute (TPM). Please try again in 1s.",
+                               "type": "tokens", "code": "rate_limit_exceeded"}},
+        )
     calls.append(body)
     text = json.dumps(body["messages"])
     if "verdict" in text:  # RAGAS faithfulness step 2: judge each statement against the context
@@ -96,3 +107,35 @@ def test_ragas_judge_through_openai_compatible_provider(fake_server, monkeypatch
     assert 0.5 < scores["answer_relevancy"] <= 1.0
     assert {c["model"] for c in calls} == {"fake-judge"}
     assert len(calls) == 3  # 2 faithfulness calls + 1 relevancy call (strictness=1)
+
+
+def test_app_waits_out_rate_limits_instead_of_failing(fake_server, monkeypatch):
+    """Regression test for the first real CI run: 429s must slow the app down, not fail it."""
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_BASE_URL", fake_server)
+    from app.config import Settings
+    from app.llm import build_generator
+
+    calls.clear()
+    rate_limit["remaining"] = 3  # more than the SDK's own retry (max_retries=1) can absorb
+    answer = build_generator(Settings()).generate(
+        "How many PTO days?", [{"source": "h.pdf", "page": 1, "text": "Employees get 22 days of PTO."}]
+    )
+    assert "22" in answer
+    assert rate_limit["remaining"] == 0
+
+
+def test_judge_waits_out_rate_limits(fake_server, monkeypatch):
+    monkeypatch.setenv("OLLAMA_BASE_URL", fake_server)
+    monkeypatch.setenv("JUDGE_PROVIDER", "ollama")
+    from eval.backends import build_backend
+
+    rate_limit["remaining"] = 3
+    scores = asyncio.run(
+        build_backend("auto").ascore(
+            "How many PTO days do employees get?", "Employees get 22 days of PTO.",
+            ["Full-time employees receive 22 days of paid time off per year."], should_refuse=False,
+        )
+    )
+    assert scores["faithfulness"] == 1.0
+    assert rate_limit["remaining"] == 0

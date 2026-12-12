@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.rag import EmptyDocumentError, RagService
+from app.retry import LLMUnavailableError
 
 # JSON-ish single-line logs: CloudWatch Logs Insights can parse key=value pairs directly.
 logging.basicConfig(
@@ -117,7 +118,16 @@ async def upload(file: UploadFile = File(...), rag: RagService = Depends(get_rag
 def ask(body: AskRequest, rag: RagService = Depends(get_rag)) -> AskResponse:
     # Sync endpoint on purpose: LangChain's invoke() and Chroma are blocking, and FastAPI runs
     # sync endpoints in a threadpool, which keeps the event loop free.
-    result = rag.ask(body.question)
+    try:
+        result = rag.ask(body.question)
+    except LLMUnavailableError as exc:
+        # The model provider is rate-limiting or down. Say so with a 503 and a Retry-After the
+        # client can honor, instead of an opaque 500.
+        logger.error("ask llm_unavailable error=%s", exc)
+        retry_after = str(int(exc.retry_after)) if exc.retry_after else "30"
+        raise HTTPException(
+            status_code=503, detail=f"LLM provider unavailable: {exc}"[:500], headers={"Retry-After": retry_after}
+        ) from exc
     return AskResponse(
         answer=result.answer,
         refused=result.refused,

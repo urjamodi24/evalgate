@@ -192,3 +192,28 @@ the image and indexed when the index is empty. The live URL works right after ev
 
 **Measured, not assumed:** under a 512 MB / 0.1 CPU limit the container became healthy in
 about a minute and used about 206 MB, inside the free plan's 512 MB.
+
+## What the first real CI run taught (Dec 12, 2026)
+
+Config: Groq free tier, `openai/gpt-oss-20b` answering, `openai/gpt-oss-120b` judging,
+chunk 1000/100, top-k 4, distance gate 0.75. Real scores: faithfulness 1.000, refusal
+correctness 0.940 (3 false refusals, 0 missed), answer relevancy 0.772, correctness 0.849,
+retrieval hit 0.909. **The gate still failed, correctly, on 11 request errors.**
+
+1. **Fail closed paid off.** Quality passed both thresholds, but 11 of 50 cases errored. Without
+   the `n_errors` check, those cases would simply have been skipped in the averages, and the
+   gate would have passed on 39 questions while claiming 50.
+2. **Free-tier rate limits need a time budget, not a retry count.** The SDK gave up before
+   Groq's per-minute window reset, and the app turned that into HTTP 500. Fix
+   (`app/retry.py`): retry 429/5xx/timeouts for up to 240 s, honor `Retry-After`, fail fast
+   with a clear 503 when the provider says "wait an hour" (daily quota), and never retry a
+   400 or 401. Also: request smaller `max_tokens` (free tiers count the reservation against
+   tokens-per-minute) and run one LLM eval at a time across the repo, so a PR run and a main
+   run don't split one quota.
+3. **The false refusals were retrieval, not the model.** Tracing q27: its answer chunk was at
+   cosine distance 0.764, just past the 0.75 gate, so the model never saw it and correctly
+   said "I don't know". q12's chunk never made the top 4. `eval/retrieval_sweep.py` checks
+   36 settings offline in about a minute, with no LLM calls. At gate 0.75 it reproduces
+   exactly q12 and q27 as missing context; at **gate 0.85 all 33 answerable questions get
+   their facts into context**, while the gate still refuses 4 of 17 should-refuse questions
+   before any LLM call. That is the one-knob change for the before/after experiment.

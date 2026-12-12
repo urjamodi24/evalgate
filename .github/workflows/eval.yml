@@ -49,6 +49,11 @@ jobs:
     name: LLM eval gate
     needs: unit-tests
     runs-on: ubuntu-latest
+    # One LLM eval at a time across the whole repo: a PR run and a main run in parallel would
+    # split the same free-tier per-minute quota and both slow down or fail. Others queue.
+    concurrency:
+      group: llm-eval-free-tier-quota
+      cancel-in-progress: false
     # Free tiers cap tokens per minute; the clients wait out 429s, so a run takes longer
     # (roughly 15-25 minutes) instead of failing.
     timeout-minutes: 60
@@ -75,7 +80,7 @@ jobs:
       JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
       # Free-tier friendly pacing: few parallel calls, 1 relevancy question per answer.
       JUDGE_CONCURRENCY: ${{ vars.JUDGE_CONCURRENCY || '2' }}
-      EVAL_CONCURRENCY: ${{ vars.EVAL_CONCURRENCY || '2' }}
+      EVAL_CONCURRENCY: ${{ vars.EVAL_CONCURRENCY || '1' }}
       RAGAS_RELEVANCY_STRICTNESS: ${{ vars.RAGAS_RELEVANCY_STRICTNESS || '1' }}
       EVAL_MIN_FAITHFULNESS: ${{ vars.EVAL_MIN_FAITHFULNESS || '0.85' }}
       EVAL_MIN_REFUSAL_CORRECTNESS: ${{ vars.EVAL_MIN_REFUSAL_CORRECTNESS || '0.90' }}
@@ -138,6 +143,10 @@ jobs:
       - name: Quality gate
         run: python -m eval.check_thresholds
 
+      - name: App logs
+        if: always()
+        run: docker compose logs --no-color app | grep -E "level=(WARNING|ERROR)|retry|llm_unavailable|Traceback" | tail -200 || true
+
       - name: Upload eval report
         if: always()
         uses: actions/upload-artifact@v7
@@ -147,7 +156,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: App logs (on failure)
+      - name: Full app logs (on failure)
         if: failure()
         run: docker compose logs --no-color --tail 300 app
 

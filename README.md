@@ -18,6 +18,7 @@ and is blocked from merging if quality drops below the thresholds.
 │   ├── main.py               #   FastAPI: POST /upload, POST /ask, GET /health
 │   ├── rag.py                #   ingest (pypdf -> splitter -> Chroma) and answer (retrieve -> gate -> LLM)
 │   ├── llm.py                #   provider switch: groq | gemini | ollama | extractive (+ optional paid)
+│   ├── retry.py              #   waits out free-tier rate limits (honors Retry-After), 503 when exhausted
 │   ├── prompts.py            #   system prompt and the exact refusal sentence
 │   ├── embeddings.py         #   local all-MiniLM-L6-v2 (free, no key)
 │   ├── config.py             #   every knob is an env var
@@ -30,6 +31,7 @@ and is blocked from merging if quality drops below the thresholds.
 │   ├── backends.py           #   RAGAS judge backend + no-key lexical fallback
 │   ├── run_eval.py           #   CLI: run the suite, write a JSON report, print a summary
 │   ├── check_thresholds.py   #   CI gate: exit 1 if faithfulness < 0.85 or refusal < 0.90
+│   ├── retrieval_sweep.py    #   offline: which chunk/top-k/gate settings put the answer in context
 │   └── reports/              #   report_<timestamp>.json (baseline/ holds committed reference runs)
 ├── tests/                    # pytest: scorers, gate, test-set integrity, API, report glue
 ├── .github/workflows/
@@ -64,7 +66,7 @@ cp .env.example .env                                   # Windows: copy .env.exam
 Then:
 
 ```bash
-pytest                                     # 58 tests, no API key needed
+pytest                                     # 73 tests, no API key needed
 uvicorn app.main:app --port 8000           # terminal 1: start the app
 python -m eval.run_eval --label my-run     # terminal 2: upload the PDFs, run 50 questions, write a report
 ```

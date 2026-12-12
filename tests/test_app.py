@@ -88,3 +88,18 @@ def test_seed_documents_on_startup(tmp_path, monkeypatch):
         body = c.post("/ask", json={"question": "How many days of paid time off do full-time employees get per year?"}).json()
         assert "22" in body["answer"]
     get_settings.cache_clear()
+
+
+def test_llm_unavailable_returns_503_with_retry_after(client):
+    from app.retry import LLMUnavailableError
+
+    class Exhausted:
+        def generate(self, question, chunks):
+            raise LLMUnavailableError("tokens per day exhausted", retry_after=3600)
+
+    _upload(client)
+    client.app.state.rag.generator = Exhausted()
+    r = client.post("/ask", json={"question": "How many days of paid time off do full-time employees get per year?"})
+    assert r.status_code == 503
+    assert r.headers["retry-after"] == "3600"
+    assert "tokens per day" in r.json()["detail"]

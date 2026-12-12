@@ -69,3 +69,18 @@ def test_summary_table_lists_failures():
     table = summary_table(report)
     assert "false refusal" in table
     assert "missed refusal" in table
+
+
+def test_ask_honors_503_retry_after():
+    import httpx
+
+    from eval.run_eval import ask
+
+    responses = iter([
+        httpx.Response(503, headers={"retry-after": "7"}, text="rate limited"),
+        httpx.Response(200, json={"answer": "22 days.", "refused": False, "sources": [], "latency_ms": 5}),
+    ])
+    client = httpx.Client(base_url="http://app", transport=httpx.MockTransport(lambda r: next(responses)))
+    waits = []
+    assert ask(client, "q?", sleep=waits.append)["answer"] == "22 days."
+    assert waits == [7.0]
